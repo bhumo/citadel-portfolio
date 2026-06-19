@@ -1,15 +1,17 @@
 @import "tailwindcss";
 
+/* ── Design tokens ──────────────────────────────────────────────────────── */
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
+  --background:        #ffffff;
+  --foreground:        #171717;
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  /* JRPG HUD tokens — dark-first; always active (scene is always dark) */
+  --neon:              oklch(0.86 0.16 195);   /* bright cyan */
+  --neon-dim:          oklch(0.70 0.12 200);   /* muted cyan  */
+  --card:              oklch(0.12 0.015 220);  /* very dark panel body */
+  --card-foreground:   oklch(0.985 0 0);
+  --border:            oklch(1 0 0 / 12%);
+  --muted-foreground:  oklch(0.60 0 0);
 }
 
 @media (prefers-color-scheme: dark) {
@@ -19,8 +21,61 @@
   }
 }
 
+@theme inline {
+  --color-background:       var(--background);
+  --color-foreground:       var(--foreground);
+  --color-neon:             var(--neon);
+  --color-neon-dim:         var(--neon-dim);
+  --color-card:             var(--card);
+  --color-card-foreground:  var(--card-foreground);
+  --color-border:           var(--border);
+  --color-muted-foreground: var(--muted-foreground);
+  --font-sans: var(--font-geist-sans);
+  --font-mono: var(--font-geist-mono);
+}
+
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background:  var(--background);
+  color:       var(--foreground);
+  font-family: var(--font-geist-sans), system-ui, sans-serif;
+}
+
+/* ── JRPG HUD utilities ─────────────────────────────────────────────────── */
+
+/* Notched ultra-sharp corners */
+.clip-hud {
+  clip-path: polygon(
+    0 18px, 18px 0,
+    calc(100% - 18px) 0, 100% 18px,
+    100% calc(100% - 18px), calc(100% - 18px) 100%,
+    18px 100%, 0 calc(100% - 18px)
+  );
+}
+
+/* Neon grid background */
+.grid-lines {
+  background-image:
+    linear-gradient(
+      to right,
+      color-mix(in oklch, var(--neon) 12%, transparent) 1px,
+      transparent 1px
+    ),
+    linear-gradient(
+      to bottom,
+      color-mix(in oklch, var(--neon) 12%, transparent) 1px,
+      transparent 1px
+    );
+  background-size: 28px 28px;
+}
+
+/* HUD scan-sweep animation */
+@keyframes hud-sweep {
+  0%   { transform: translateY(-100%); opacity: 0; }
+  8%   { opacity: 1; }
+  60%  { opacity: 1; }
+  100% { transform: translateY(220%); opacity: 0; }
+}
+
+.animate-hud-sweep {
+  animation: hud-sweep 4s ease-in-out infinite;
 }
